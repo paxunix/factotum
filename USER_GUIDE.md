@@ -154,7 +154,7 @@ The editor uses vertical section tabs for Identity, Description, Help, Options, 
 Inside the Help section, a nested `Edit` / `Preview` tab set lets you switch between authoring the template and seeing the rendered help bubble for the current unsaved draft. Normal localized command text and help use the browser UI language with `en-US` fallback. The Preview tab includes a locale selector so you can explicitly inspect locale-specific help output without running the command.
 
 If you rename a command by changing its Name or ID, saving moves the command to the new identity instead of creating a duplicate under the old one. Save is blocked when another command already uses the same `name@id`.
-Save Command is enabled only after an editable field changes; Reset returns the editor to the stored command and disables Save again.
+Press Ctrl-S from any command editor panel to save all pending changes to the command, including edits made in other panels. Save Command does the same. Reset returns the editor to the stored command and disables Save again.
 If unsaved edits exist, selecting another command is blocked until you save or reset the current command. Reloading or navigating away from the manager page also triggers the browser's unsaved-changes prompt.
 If you manually return the edited fields to their loaded values, Save Command disables again and the save-or-reset warning is dismissed.
 Warning and error status messages in the manager can be dismissed directly from their status area.

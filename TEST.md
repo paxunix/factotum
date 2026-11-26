@@ -241,6 +241,8 @@ Each test lists: **Setup → Action → Expected**.
   * Editable body fields include structured localized descriptions, code, help template, structured help strings, structured optionsSpec rows, and structured requires rows
   * Save reports `Saved command: name@id`
   * Save Command is disabled until an editable field differs from the loaded command, and Reset disables it again.
+  * Make valid changes across Identity, Description, Help, Options, Requires, and Code without saving between panels. Switch to Export and press Ctrl-S. Verify Save Command disables and all edits persist after reload.
+  * Repeat Ctrl-S with pending changes and focus in a localized row, a CodeMirror editor, and Help Preview. Each shortcut saves the whole command and suppresses the browser's Save Page dialog.
   * Trying to select a different command while unsaved edits exist keeps the current command loaded and shows a save-or-reset warning.
   * Returning the editor contents to the loaded state disables Save Command and dismisses the save-or-reset warning.
   * Reloading or navigating away while unsaved edits exist triggers the browser's unsaved-changes prompt.

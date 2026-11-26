@@ -2068,7 +2068,7 @@ function snapshotsMatch(left, right) {
 }
 
 function updateEditorDirtyState() {
-  const isDirty = Boolean(editorBaseline && !snapshotsMatch(getEditorSnapshot(), editorBaseline));
+  const isDirty = editorHasUnsavedChanges();
   editorSaveButton.disabled = !isDirty;
   if (!isDirty && editorStatus.classList.contains('bundle-status-warning')) {
     clearEditorStatus();
@@ -3035,6 +3035,23 @@ Object.values(editorFields)
 helpPreview.locale.addEventListener('input', refreshHelpPreview);
 helpPreview.locale.addEventListener('change', refreshHelpPreview);
 helpModeTabs.addEventListener('wa-tab-show', refreshHelpPreview);
+
+window.addEventListener('keydown', (event) => {
+  if (!event.ctrlKey || event.altKey || event.shiftKey || event.metaKey || event.key.toLowerCase() !== 's') {
+    return;
+  }
+  if (!editorForm.getClientRects().length) {
+    return;
+  }
+  updateEditorDirtyState();
+  if (editorSaveButton.disabled) {
+    return;
+  }
+  event.preventDefault();
+  if (!event.repeat) {
+    editorSaveButton.click();
+  }
+}, { capture: true });
 
 editorSaveButton.addEventListener('click', (event) => {
   event.preventDefault();
