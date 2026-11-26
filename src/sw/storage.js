@@ -42,7 +42,6 @@ function toIndexEntry(command, previousEntry) {
     name: command.name,
     id: command.id,
     version: command.version,
-    world: command.world,
     updatedAt: command.updatedAt,
     disabled: Boolean(command.disabled),
     ...(Number.isFinite(previousEntry?.mruAt) ? { mruAt: previousEntry.mruAt } : {}),
@@ -55,10 +54,6 @@ function serializeValidationError(error, fallbackMessage = INVALID_COMMAND_MESSA
     code: error?.code || 'INVALID_COMMAND',
     message: error?.message || fallbackMessage
   };
-}
-
-function sanitizeIndexWorld(world) {
-  return typeof world === 'string' && world.length > 0 ? world : 'user_script';
 }
 
 function normalizeLocalizedTextBestEffort(value) {
@@ -80,7 +75,6 @@ function toRawIndexEntry(record, previousEntry, fallback = {}) {
     name,
     id,
     version,
-    world: sanitizeIndexWorld(record?.world ?? previousEntry?.world),
     updatedAt: Number.isFinite(record?.updatedAt) ? record.updatedAt : Number.isFinite(previousEntry?.updatedAt) ? previousEntry.updatedAt : Date.now(),
     disabled: Boolean(record?.disabled ?? previousEntry?.disabled),
     ...(Number.isFinite(previousEntry?.mruAt) ? { mruAt: previousEntry.mruAt } : {}),
@@ -121,7 +115,6 @@ async function readStoredCommands() {
         name: entry.name,
         id: entry.id,
         version: entry.version,
-        world: entry.world,
         updatedAt: entry.updatedAt,
         disabled: entry.disabled,
         description: entry.description
@@ -231,7 +224,6 @@ export async function getIndexRecord() {
       name: validateCommandName(entry.name),
       id: validateCommandId(entry.id),
       version: entry.version == null ? '1' : String(entry.version),
-      world: sanitizeIndexWorld(entry.world),
       updatedAt: entry.updatedAt,
       ...(entry.description ? { description: normalizeLocalizedText(entry.description) } : {}),
       ...(entry.disabled != null ? { disabled: Boolean(entry.disabled) } : {}),

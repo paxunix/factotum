@@ -10,7 +10,7 @@ This guide is for people authoring Factotum commands ("fcommands").
 
 ## Minimal command
 
-An fcommand record must use `world: "user_script"` and define an async `main()` function:
+Define an async `main()` function:
 
 ```json
 {
@@ -18,7 +18,6 @@ An fcommand record must use `world: "user_script"` and define an async `main()` 
   "name": "ok",
   "id": "demo.ok",
   "version": "1",
-  "world": "user_script",
   "code": "async function main(argv, ctx) { return 42; }",
   "description": { "en-US": "Simple success fixture" },
   "createdAt": 1760100000000,
@@ -47,7 +46,7 @@ From an author's perspective, this means command discovery in the omnibox is dri
 
 Factotum uses two page worlds:
 
-- `USER_SCRIPT`: the command runtime. Every fcommand record must use `world: "user_script"`, and `main(argv, ctx)` runs here.
+- `USER_SCRIPT`: every command's `main(argv, ctx)` runs here. Factotum ignores any top-level `world` field on import.
 - `MAIN`: the page's own JavaScript environment. Use it only when you need page-context side effects or access to page globals.
 
 Most commands should stay in `USER_SCRIPT` and use the `ctx` APIs:
@@ -151,7 +150,6 @@ Typical `ctx.help(...)` usage:
   "name": "openitem",
   "id": "demo.openitem",
   "version": "1",
-  "world": "user_script",
   "description": { "en-US": "Open an item by name" },
   "code": "async function main(argv, ctx) {\n  const [name] = argv.positionals;\n  if (!name) {\n    ctx.help('Missing required item name.', { level: 'error' });\n  }\n\n  ctx.out.write(`Opening ${name}`);\n}",
   "helpHtmlTemplate": "<h1>{{title}}</h1>{{summaryBlock}}<section><h2>{{usageTitle}}</h2><pre>{{usage}}</pre></section>{{argsBlock}}",

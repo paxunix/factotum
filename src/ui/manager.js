@@ -769,7 +769,6 @@ function createEditableCommandRecord(command, now = Date.now()) {
     name: typeof source.name === 'string' ? source.name : String(command?.name ?? source.name ?? ''),
     id: typeof source.id === 'string' ? source.id : String(command?.id ?? source.id ?? ''),
     version: source.version == null ? String(command?.version ?? '1') : String(source.version),
-    world: typeof source.world === 'string' && source.world.length > 0 ? source.world : 'user_script',
     showOverlay: source.showOverlay == null ? true : Boolean(source.showOverlay),
     disabled: Boolean(source.disabled),
     code: typeof source.code === 'string' ? source.code : String(source.code ?? ''),
@@ -2292,7 +2291,6 @@ function createDraftCommand() {
     name: '',
     id: '',
     version: '1',
-    world: 'user_script',
     showOverlay: true,
     disabled: false,
     code: 'async function main(argv, ctx) {\n}\n',
@@ -2693,7 +2691,6 @@ function looksLikeCommandImport(value) {
     && !Array.isArray(value)
     && typeof value.name === 'string'
     && typeof value.id === 'string'
-    && typeof value.world === 'string'
     && typeof value.code === 'string'
   );
 }

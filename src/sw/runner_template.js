@@ -17,7 +17,6 @@ export function buildUserScriptRunnerCode({
     invocationId: invocation.invocationId,
     argv: invocation.argv,
     debug: Boolean(invocation.argv?.options?.debug),
-    world: invocation.command.world,
     commandRef: `${invocation.command.name}@${invocation.command.id}`,
     nonce: invocation.nonce,
     requires,
@@ -361,7 +360,7 @@ export function buildUserScriptRunnerCode({
       };
 
       try {
-        console.info('[factotum execute]', __factotumMeta.commandRef, __factotumMeta.world);
+        console.info('[factotum execute]', __factotumMeta.commandRef);
         await __factotumLoadRequires();
         const __factotumMain = __factotumBuildUserMain();
         if (typeof __factotumMain !== 'function') {

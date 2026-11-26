@@ -92,14 +92,14 @@ The main remaining follow-up in this area is implementation cleanup rather than 
 - `fcmd:cmd:<name>@<id>` → full command record
 
 ### Index record (schemaVersion 1)
-`commands[]` entries contain: `{ name, id, version, description?, world, disabled?, mruAt?, updatedAt }`
+`commands[]` entries contain: `{ name, id, version, description?, disabled?, mruAt?, updatedAt }`
 
 ### Command record (schemaVersion 1)
 Fields:
 - `schemaVersion: 1`
 - `name`, `id`
 - `version: string` (informational command revision; defaults to `"1"` when omitted)
-- `world: "user_script"`
+- Ignore any top-level `world` on input. Omit it from normalized records and exports.
 - `showOverlay?: boolean` (defaults to `true`). When `false`, routine output stays in session history. Help and errors open the console as specified in §10.
 - `disabled?: boolean` (default false; disabled commands are excluded from resolution)
 - `code: string`
@@ -200,7 +200,6 @@ Example command record (excerpt):
   "name": "pick",
   "id": "demo.pick",
   "version": "1",
-  "world": "user_script",
   "helpHtmlTemplate": "<h1>{{title}}</h1><p>{{summary}}</p><section><h2>{{usageTitle}}</h2><pre>{{usage}}</pre></section>",
   "helpHtmlStrings": {
     "en-US": { "title": "Pick", "summary": "Selects an item.", "usageTitle": "Usage" },
@@ -658,7 +657,6 @@ Use a normal import bundle named `fixtures-v1.json` with:
 Fixture maintenance requirements:
 
 * fixture examples must remain importable under the current command schema
-* fixture command records must use the currently valid command `world`
 * fixture code samples must match the current runtime entrypoint contract (`async function main(...)`, not stale wrapper syntax)
 
 See `fixture-pack.md` for the maintained canonical fixture pack and ad hoc manual smoke fixtures.

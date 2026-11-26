@@ -29,11 +29,6 @@ export function validateAliasKey(alias) {
   return alias;
 }
 
-export function validateWorld(world) {
-  assert(world === 'user_script', `Invalid world: ${String(world)}`, 'INVALID_WORLD');
-  return world;
-}
-
 export function normalizeLocalizedText(value) {
   if (value == null) {
     return undefined;
@@ -60,7 +55,8 @@ function normalizeRequireEntry(entry) {
   assert(typeof entry.url === 'string' && entry.url.length > 0, 'Require url must be a string', 'INVALID_REQUIRE');
   assert(entry.kind === 'script' || entry.kind === 'module', 'Require kind must be script or module', 'INVALID_REQUIRE');
 
-  const world = entry.world == null ? undefined : validateWorld(entry.world);
+  const world = entry.world;
+  assert(world == null || world === 'main' || world === 'user_script', `Invalid require world: ${String(world)}`, 'INVALID_WORLD');
   assert(!(world === 'user_script' && entry.kind !== 'module'), 'User script requires are allowed only for modules', 'INVALID_REQUIRE');
 
   return {
@@ -114,7 +110,6 @@ export function normalizeCommandRecord(record, now = Date.now()) {
 
   const name = validateCommandName(record.name);
   const id = validateCommandId(record.id);
-  const world = validateWorld(record.world);
   assert(typeof record.code === 'string', 'Command code must be a string', 'INVALID_COMMAND');
   const version = normalizeCommandVersion(record.version);
 
@@ -129,7 +124,6 @@ export function normalizeCommandRecord(record, now = Date.now()) {
     name,
     id,
     version,
-    world,
     showOverlay: record.showOverlay == null ? true : Boolean(record.showOverlay),
     disabled: Boolean(record.disabled),
     code: record.code,

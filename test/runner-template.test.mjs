@@ -16,7 +16,6 @@ function buildRunnerCode(debug = false) {
       command: {
         name: 'demo',
         id: 'fixture.runner',
-        world: 'user_script',
         code: 'async function main(argv, ctx) { ctx.out.info(argv.tokens); return 7; }'
       }
     },

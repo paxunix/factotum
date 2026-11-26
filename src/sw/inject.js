@@ -1109,7 +1109,6 @@ export async function executeOmniboxInput(text, options = {}) {
     console.log('[factotum] invocation finished', {
       invocationId: result.invocation.invocationId,
       command: `${result.invocation.command.name}@${result.invocation.command.id}`,
-      world: result.invocation.command.world,
       execution: result.invocation.execution || null
     });
     return result;
