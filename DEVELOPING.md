@@ -350,7 +350,7 @@ Every serious failure should produce at least one `error`-level entry in the **s
 2. **Requires** (dependency load/import failed)
 3. **Bridge** (MAIN define/call/import failed)
 4. **RPC** (privileged API call failed)
-5. **Command runtime** (exception thrown by user code)
+5. **Command runtime** (syntax error or exception thrown by user code)
 
 The error codes and typical symptoms below map to these stages.
 
@@ -543,8 +543,8 @@ The error codes and typical symptoms below map to these stages.
 
 ### Overlay appears, then instant error before any command logs
 
-* Usually `REQUIRES_FAILED` or `BRIDGE_FAILED` during startup
-* Look for URL/kind in the log entry.
+* For `SyntaxError`, check the command reference, line, and column in the error details. The overlay uses the saved command's coordinates when Chrome points inside the command. If Chrome points into the wrapper, look for `generatedLine` and `generatedColumn` in the error details and use them in DevTools.
+* For `REQUIRES_FAILED` or `BRIDGE_FAILED`, look for the URL and dependency kind in the error details.
 
 ### Command logs appear, then RPC fails
 

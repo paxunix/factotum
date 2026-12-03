@@ -344,6 +344,7 @@ If authors provide localized `description` for options, those should be used whe
 Invocation ends when:
 - main resolves (DONE)
 - main rejects/throws (ERROR)
+- the generated command script fails to parse (ERROR)
 - cancel occurs (CANCELED)
 - injection/require/bridge failure occurs (ERROR)
 

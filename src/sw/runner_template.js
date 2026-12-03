@@ -6,13 +6,53 @@ function createHelpRequestedError() {
   return error;
 }
 
-export function buildUserScriptRunnerCode({
+export function buildUserScriptSources(options) {
+  const { invocation, startupErrorMessage } = options;
+  const commandRef = `${invocation.command.name}@${invocation.command.id}`;
+  const finishStartup = `globalThis[${JSON.stringify(`__factotum_startup__${invocation.invocationId}`)}]`;
+  const runner = buildUserScriptRunnerCode(options, finishStartup);
+
+  // Chrome reports a parse error before the runner can write a completion marker.
+  // Install the listener in the same world, then remove it at startup or after a parse failure.
+  const watchStartup = `
+    (() => {
+      let error = { message: ${JSON.stringify(startupErrorMessage)}, code: 'ERROR' };
+      const onError = (event) => {
+        const line = event.lineno - ${runner.commandStartLine} + 1;
+        const location = line > 0 && line <= ${runner.commandLineCount}
+          ? { line, column: event.colno }
+          : { generatedLine: event.lineno, generatedColumn: event.colno };
+        error = {
+          name: event.error?.name || 'Error',
+          message: event.error?.message || event.message,
+          stack: event.error?.stack,
+          code: 'ERROR',
+          details: { source: ${JSON.stringify(commandRef)}, ...location }
+        };
+      };
+      window.addEventListener('error', onError);
+      ${finishStartup} = () => {
+        window.removeEventListener('error', onError);
+        delete ${finishStartup};
+        return error;
+      };
+    })();
+  `;
+
+  return [
+    { code: watchStartup },
+    { code: runner.code },
+    { code: `${finishStartup}?.()` }
+  ];
+}
+
+function buildUserScriptRunnerCode({
   invocation,
   controlType,
   requires,
   markerIds,
   rpcUnsupported
-}) {
+}, finishStartup) {
   const meta = JSON.stringify({
     invocationId: invocation.invocationId,
     argv: invocation.argv,
@@ -29,7 +69,7 @@ export function buildUserScriptRunnerCode({
   const sourceUrl = `${invocation.command.name}@${invocation.command.id}`;
 
   const prefix = `
-    (() => {
+    (() => { ${finishStartup}?.();
     /*
      * BEGIN USER COMMAND SOURCE
      *
@@ -400,5 +440,12 @@ export function buildUserScriptRunnerCode({
     };
   `;
 
-  return [prefix, String(invocation.command.code || ''), suffix, infix].join('\n');
+  const commandSource = String(invocation.command.code || '');
+  const beforeCommand = prefix + '\n';
+  return {
+    // The whole command starts on a new line and keeps its original indentation.
+    code: beforeCommand + [commandSource, suffix, infix].join('\n'),
+    commandStartLine: beforeCommand.split('\n').length,
+    commandLineCount: commandSource.split(/\r\n|[\n\r\u2028\u2029]/).length
+  };
 }

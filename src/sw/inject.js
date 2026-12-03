@@ -20,7 +20,7 @@ import {
   setSessionVisibility
 } from './sessions.js';
 import { isInjectableUrl } from './injectability.js';
-import { buildUserScriptRunnerCode } from './runner_template.js';
+import { buildUserScriptSources } from './runner_template.js';
 import { createCodedError, deserializeError, serializeError } from '../shared/errors.js';
 import { buildHelpHtml, resolveLocaleMapEntry } from '../shared/help.js';
 import { getMessage } from '../shared/i18n.js';
@@ -807,9 +807,11 @@ async function showHelpOverlay(invocation) {
   await showHistoryOnly(invocation.tabId);
 }
 
-function buildExecuteCode(invocation) {
-  return buildUserScriptRunnerCode({
+async function executeUserScript(invocation) {
+  const startupErrorMessage = getMessage('overlayRunnerDidNotStart', 'The command script did not start.');
+  const js = buildUserScriptSources({
     invocation,
+    startupErrorMessage,
     controlType: CONTROL_TYPE,
     requires: prepareRequires(invocation.command),
     markerIds: {
@@ -823,17 +825,23 @@ function buildExecuteCode(invocation) {
       denylistedMethods: Array.from(RPC_DENYLIST_METHODS)
     }
   });
-}
-
-async function executeUserScript(invocation) {
-  return chrome.userScripts.execute({
+  const [frame] = await chrome.userScripts.execute({
     target: {
       tabId: invocation.tabId,
       frameIds: [0]
     },
-    js: [{ code: buildExecuteCode(invocation) }],
+    js,
     world: 'USER_SCRIPT'
   });
+  if (frame?.error) {
+    throw new Error(frame.error);
+  }
+  if (!frame) {
+    throw new Error(startupErrorMessage);
+  }
+  if (frame.result) {
+    throw deserializeError(frame.result);
+  }
 }
 
 async function handleResolutionFailure(tab, resolution) {
@@ -959,7 +967,6 @@ async function finalizeInvocationError(invocation, error) {
     message: formatDisplayValue(serialized, { pretty: true }),
     html: ''
   });
-  releaseTabBusy(current.invocationId);
   await removeInvocationMarkers(current.tabId, current.invocationId);
   clearInvocation(current.invocationId);
   await showHistoryOnly(current.tabId, true);
@@ -1009,9 +1016,8 @@ async function executeResolvedInvocation(tab, resolution) {
     return finalizeInvocationHelp(invocation, false);
   }
 
-  await injectMainHost(tab.id);
-
   try {
+    await injectMainHost(tab.id);
     await initializeInvocationMarkers(tab.id, invocation.invocationId);
     const completionPromise = waitForInvocationCompletion(invocation);
     const executionPromise = executeUserScript(invocation).then(
@@ -1069,6 +1075,8 @@ async function executeResolvedInvocation(tab, resolution) {
       return finalizeInvocationSuccess(invocation, undefined);
     }
     return finalizeInvocationError(invocation, error);
+  } finally {
+    clearCompletionWaiter(invocation.invocationId);
   }
 }
 

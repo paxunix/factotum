@@ -46,6 +46,7 @@ It keeps:
 - command-visible output from `ctx.out.*`
 
 When a command returns a value, the terminal `Done` bubble includes it. When a command fails, the terminal `Error` bubble includes the normalized error details.
+If a command has a syntax error, the bubble shows its source location and the tab is ready to run another command.
 
 Bubble styling:
 - output bubbles use a left-edge severity bar: green for ordinary/info output, yellow for warnings, red for errors

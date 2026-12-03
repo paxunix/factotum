@@ -441,6 +441,13 @@ Each test lists: **Setup → Action → Expected**.
   * The command then terminates through the normal `Help` bubble path instead of the `Error` path.
   * The rendered help content for that command is shown.
 
+#### T7g: a syntax error ends the invocation and releases the tab
+
+* Save a command with `showOverlay: false`. Put `async function main() {` on line 1, two spaces followed by `console.log(7;` on line 2, and `}` on line 3.
+* Run the command on an injectable page. The overlay opens with a terminal `Error` bubble that shows `SyntaxError`, Chrome's error message, and line 2 of the saved code. The column matches Chrome's parser location, which points at `7` in this example.
+* Dismiss the overlay and run `f -`. The error remains in the session history and the console shows no active invocation.
+* Run `bridge@fixture.main.bridge` on the same tab. Its MAIN bridge calls succeed (T15).
+
 #### T8: Cancel button cancels a running command
 
 * Setup: install `canceldemo@demo.cancel`, a test command that loops with `await new Promise(r=>setTimeout(r,50))` and checks `ctx.signal.aborted`

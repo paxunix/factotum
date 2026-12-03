@@ -140,6 +140,7 @@ Notes:
 - pass `{ pretty: false }` as the optional second argument for compact JSON output
 - a non-`undefined` value returned from `main(argv, ctx)` is shown in the terminal `Done` bubble using the same display formatting
 - a thrown or rejected error is shown in the terminal `Error` bubble using normalized error details
+- a syntax error ends the invocation and shows the command reference and location in the terminal `Error` bubble. Line and column refer to the saved code. If Chrome points into the generated wrapper, the bubble shows `generatedLine` and `generatedColumn` for use in DevTools.
 - `ctx.help(...)` appends its optional message first, then terminates through the normal help bubble path instead of the error path
 
 Typical `ctx.help(...)` usage:
