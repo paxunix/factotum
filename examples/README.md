@@ -36,7 +36,7 @@ Alias: `bmdel`
 
 Finds bookmarks whose URLs contain any supplied substring, then opens a plain DOM modal in the current page with one checkbox per matched bookmark. The modal UI is isolated in a shadow root so page CSS cannot hide or restyle its controls. The command queries and deletes bookmarks from `USER_SCRIPT` through `ctx.chrome.bookmarks`.
 
-The current example uses `ctx.main.define()` and `ctx.main.call()` for the modal callback to demonstrate the MAIN bridge. This is intentionally a bridge example: it may fail on pages whose CSP or Trusted Types policy blocks dynamic code evaluation. For a command that only needs DOM access, authors should create and manipulate the modal in `USER_SCRIPT` instead.
+The modal is created and handled entirely in `USER_SCRIPT`, so this example does not need the MAIN bridge and avoids page CSP restrictions related to dynamic code evaluation.
 
 Usage:
 
@@ -48,11 +48,9 @@ Matches are unchecked by default. Use the modal's All or None buttons to adjust 
 
 What authors should understand:
 
-- The command uses `USER_SCRIPT` for privileged bookmark calls; the current bridge demonstration places the modal callback in `MAIN`.
-- Pass cloneable data across the MAIN bridge; do not pass DOM nodes, functions, or Chrome API handles.
-- Use `ctx.main.define()` only when the command genuinely needs page JavaScript state or a page-defined function. It is not required for ordinary DOM access.
-- Return selected IDs or other simple data from MAIN, then perform privileged mutations back in `USER_SCRIPT`.
-- If adapting this example for broad page compatibility, move the modal creation and event handling into `USER_SCRIPT`; keep the UI self-cleaning so a canceled command leaves the page usable.
+- Keep both the modal UI and privileged bookmark calls in `USER_SCRIPT`.
+- Use a Shadow DOM for custom page UI to reduce interference from page CSS.
+- Keep the UI self-cleaning so a canceled command leaves the page usable.
 
 ## `window-functions-panel.json`
 
