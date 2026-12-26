@@ -55,6 +55,16 @@ Most commands should stay in `USER_SCRIPT` and use the `ctx` APIs:
 - use `ctx.out.*` for user-visible output
 - use `ctx.main.define/call` only for page-context work
 
+### Page UI and Content Security Policy
+
+The built-in Factotum session console is created and updated by the overlay runner in the `ISOLATED` world. It uses a Shadow DOM and does not require execution of command code in the page's `MAIN` world. Normal command output, help, errors, cancel controls, and status updates therefore do not depend on the page allowing dynamic script evaluation.
+
+Fcommands also run in `USER_SCRIPT`, which has access to the page DOM while keeping a separate JavaScript environment. If a command needs custom page UI, create and manipulate that UI in `USER_SCRIPT` (prefer a Shadow DOM) instead of wrapping the UI code in `ctx.main.define()`. This avoids page `MAIN`-world CSP restrictions for DOM-only work.
+
+This does not make every page injectable. Factotum still refuses pages where Chrome does not allow the required extension injection, and the page can still interfere with ordinary DOM nodes. Shadow DOM reduces CSS interference but does not provide a separate document.
+
+Use `ctx.main.define()` and `ctx.main.call()` only when the command genuinely needs the page's JavaScript environment, such as a page global or a page-defined function. The bridge transfers an arbitrary function into `MAIN`; restrictive page CSP or Trusted Types policies may reject that operation. Treat `ctx.main` as best-effort and test it on a restrictive page if the command depends on it. Replacing `eval` with another dynamic-code mechanism does not remove this limitation.
+
 Examples of MAIN work:
 
 - reading or writing page globals

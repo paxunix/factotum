@@ -412,10 +412,11 @@ The error codes and typical symptoms below map to these stages.
   **Common causes:**
 * Network failure or blocked CDN
 * CORS failure for module imports
-* Page CSP blocks script execution
+* The target dependency's page-world script or module load is blocked by CSP
   **What to check:**
 * Requires URL correctness, scheme (`https:`)
 * Whether it’s `script` vs `module`
+* Check whether the dependency is intended for `MAIN`; a DOM-only command or the built-in isolated overlay does not need page `MAIN` execution
 * Try a simpler page to confirm it’s CSP-related
 
 ---

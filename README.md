@@ -100,7 +100,7 @@ the release unpacked extension root, ready to load in Chrome.
 
 ## Current implementation
 
-- Command runtime lives in `USER_SCRIPT` and reaches page context only through `ctx.main`.
+- Command runtime lives in `USER_SCRIPT`; page DOM access is available there, while page-owned JavaScript context is reached through `ctx.main` when needed.
 - The per-tab session console is reopened with `f -` and holds command output, help, and terminal state history for that tab.
 - Click the Factotum extension icon to open the manager.
 - The manager provides command editing, import/export, aliases, enable/disable, deletion, and per-command export.
